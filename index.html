@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<title>Our first year</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8cdda, #f5f7fa);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  background: white;
+  width: 90%;
+  max-width: 900px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  padding: 30px;
+}
+
+h1 {
+  text-align: center;
+  color: #d6336c;
+  margin-bottom: 20px;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  align-items: center;
+}
+
+.photo {
+  width: 100%;
+  height: 320px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #eee;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.calendar {
+  text-align: center;
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.weekdays div {
+  font-weight: bold;
+  font-size: 13px;
+  color: #666;
+}
+
+.day {
+  padding: 10px 0;
+  border-radius: 50%;
+  background: #f1f3f5;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.day.special {
+  background: #d6336c;
+  color: white;
+  font-weight: bold;
+}
+
+.day.active {
+  outline: 3px solid #000;
+}
+
+.day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.text {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 16px;
+  color: #555;
+  min-height: 40px;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+}
+
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 30px;
+  background: #d6336c;
+  color: white;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .content {
+    grid-template-columns: 1fr;
+  }
+  .photo {
+    height: 250px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1 id="title"></h1>
+
+  <div class="content">
+    <div class="photo">
+      <img id="mainImage" src="photos/us.png" alt="Us">
+    </div>
+
+    <div class="calendar">
+      <div class="weekdays" id="weekdays"></div>
+      <div class="days" id="days"></div>
+    </div>
+  </div>
+
+  <div class="text" id="story">Choose a special day 💕</div>
+
+  <div class="nav">
+    <button onclick="prevMonth()">Back</button>
+    <button onclick="nextMonth()">Next</button>
+  </div>
+</div>
+
+<script>
+const months = [
+  'February','March','April','May','June',
+  'July','August','September','October','November','December','January'
+];
+
+const weekDays = ['Пон','Вто','Сре','Чет','Пет','Саб','Нед'];
+
+const calendarMonths = [
+  { year: 2025, month: 1 },
+  { year: 2025, month: 2 },
+  { year: 2025, month: 3 },
+  { year: 2025, month: 4 },
+  { year: 2025, month: 5 },
+  { year: 2025, month: 6 },
+  { year: 2025, month: 7 },
+  { year: 2025, month: 8 },
+  { year: 2025, month: 9 },
+  { year: 2025, month: 10 },
+  { year: 2025, month: 11 },
+  { year: 2026, month: 0 }
+];
+
+// ⬇⬇ ТУКА СИ ОСТАВААТ ТВОИТЕ EVENTS ⬇⬇
+const events = {
+  0: { 26: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\kinder_jajce.jpeg', text: 'Играчката од првото киндер јајце. "Може ли да те гушнам?"' }, 
+  17: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\chat.png', text: 'Првиот фамозен chat' }
+ }, 
+  //mart 1 
+  1:
+   { 21: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\mart_trac.jpg', text: 'Тука на големо те оговараме со Жанета и Катерина, поготово за зборовите ,,Е да бе ќе ти кружам ја на тебе околе Пелагонија! ' } },
+    //april 2
+  2:
+  { 8:{ img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\gf_bf.jpg', text: 'Официјално сме дечко и девојка Владенце, за жал немам ни една слика од 6ти. И тука те имам натерано цела вечер да ме држеш за рака'} 
+   },
+    //maj 3 
+  3: { 17: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\prvaSlika.jpg', text: 'Нашето прво сееллффиииии, сигурно и не прв пат кај тебе дома, само ми е било срам да сликам било шо од тај викенд' }, 
+       18: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\rucek_riba.jpg', text: 'И секако тука е Владимир да се покаже со неговите кулинарски способности (Оценка за ручекот: 10/10)' } 
+      },
+       //juni 4
+   4: { 23: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\vlade.jpg', text: 'Рандом слика од тебе, ама тука си башшш Влатко Слааатткоооооо ' }, 
+    }, 
+    //juli 5
+   5: { 10: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\juli.jpg', text: 'Ретка слика од нас двајца у рандом ден, и мислам слика што ми ја имаш потражено за да ме покажеш дома. Ејјј и да тукаа новите патики те убиваа и едвај си имаш отидено дома ' }, 
+        14: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\turli_tava.jpg', text: 'Познатата турли тава на Владимир Здравковски (10/10) ' },
+        15: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\palacinki.jpg', text: 'За мечето (палачинки за работа by: Владе) ' }, 
+        22: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\kokteli.jpg', text: 'Date night u Owl ' },
+        23: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\kino.jpg', text: 'Кино на отворено, Movie name : "Inception", Само ако не ми ги чуваш ладилата!!! ' } 
+      }, 
+      // avgust 6
+   6: { 15: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\slozuvalka.jpg', text: 'Сложувалката Владе, текнува ли ти... не коменирам повеќе. btw оваа ми е омилена слика од нас.' },
+        28: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\walk.jpg', text: 'Цеца у Паланка, 28ми у Пробиштип, ја остана со тебе да ме чуваш за да учам и положам се на крај, и да сигурно ни не знаеш дека постое оваа слика (тука се шетаме по Кисела Вода позади твојата зграда)' }, 
+        30: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\pl.jpeg', text: ',,Плескавиците на Мацка‘‘ ' } 
+      },
+       // septemvri 7
+   7: { 5: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\dabl_dejt.jpg', text: 'На дабл дејт со Жаци и Давид у Амигос' },
+        27: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\get.jpg', text: 'Дејт најт у Гет. Мацка Плачка у две сценарија ' }, 
+        28: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\vodno.jpg', text: 'Мачка ај тргни се од тука - Водно. Па сигурно еден од поубавите денови поминати со тебе.' }, 
+      }, 
+      //oktomvri 8
+    8: { 6: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\ruza.jpg', text: 'Најдобриот дечко на цел светтттт, те сакам Владенце! ' }, 
+         11: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\zebu.jpg', text: 'Тука се ти е јасно Зебу Говедо ' },
+         12: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\palacinki_esen.jpg', text: 'Палачинкитее со есенски ваајјјбб ' }, 
+         23: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\park.jpg', text: 'Парк Гази Баба, кога сакаше да ме чушнеш у шуматаа' }, 
+         
+         31: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\birth.jpg', text: 'My 24 Birthday with you, Soul Kitchen и ланчето на врат.' } 
+        },
+         //noemvri 9
+     9: { 24: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\kesa.jpg', text: 'Дејт најт у Centar Bar и Кесадиљите' },
+     }, 
+     //dekemvri 10
+     10: { 20: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\droptop.jpg', text: 'Твојот роденден и Drop s top' }, 
+     31: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\prvden.png', text: 'Првото наше патување и прв ден во Романија, Букурешт ' }
+     }, 
+     //januri 11
+     11: { 1: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\vtorden.jpg', text: 'Палатата на парламентот што секоја година пропага по 2цм ' }, 
+           2: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\tretden.png', text: 'Брашооов и Трансилванија со понито' },
+           3: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\terme.png', text: 'Речи су сувишне ' }, 
+           4: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\palanka.png', text: 'Мацка прв пат у Паланка' },
+           18: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\vikend.jpeg', text: 'Владе на викенд кај Мацка' },
+           31: { img: 'C:\\Users\\Media\\Desktop\\praksa\\photos\\lotus.jpeg', text: 'Lotus дејт' }}
+};
+
+const defaultImages = {};
+for (let i = 0; i < 12; i++) {
+  defaultImages[i] = 'C:\\Users\\Media\\Desktop\\praksa\\photos\\us.png';
+}
+
+let current = 0;
+let activeDay = null;
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function getStartDay(year, month) {
+  let d = new Date(year, month, 1).getDay();
+  return d === 0 ? 6 : d - 1;
+}
+
+function render() {
+  const { year, month } = calendarMonths[current];
+  const daysInMonth = getDaysInMonth(year, month);
+  const startDay = getStartDay(year, month);
+
+  document.getElementById('title').innerText = `${months[current]} ${year}`;
+  document.getElementById('mainImage').src = defaultImages[current];
+  document.getElementById('story').innerText = 'Choose a special day 💕';
+
+  activeDay = null;
+
+  const weekdaysEl = document.getElementById('weekdays');
+  weekdaysEl.innerHTML = '';
+  weekDays.forEach(d => {
+    const div = document.createElement('div');
+    div.innerText = d;
+    weekdaysEl.appendChild(div);
+  });
+
+  const daysEl = document.getElementById('days');
+  daysEl.innerHTML = '';
+
+  for (let i = 0; i < startDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'day empty';
+    daysEl.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const day = document.createElement('div');
+    day.className = 'day';
+    day.innerText = d;
+
+    if (events[current]?.[d]) {
+      day.classList.add('special');
+      day.addEventListener('click', () => {
+        document.querySelectorAll('.day').forEach(el => el.classList.remove('active'));
+        day.classList.add('active');
+        activeDay = d;
+        document.getElementById('mainImage').src = events[current][d].img;
+        document.getElementById('story').innerText = events[current][d].text;
+      });
+    }
+
+    daysEl.appendChild(day);
+  }
+}
+
+function nextMonth() {
+  if (current < 11) {
+    current++;
+    render();
+  }
+}
+
+function prevMonth() {
+  if (current > 0) {
+    current--;
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
